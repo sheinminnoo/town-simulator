@@ -1,0 +1,42 @@
+# Roblox Studio temporary files
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm.lock
+*.rbxmx.lock
+
+# Roblox Studio autosaves
+*.rbxl.autosave
+*.rbxlx.autosave
+
+# Local backups
+backups/
+snapshots/
+builds/
+
+# Rojo
+sourcemap.json
+
+# Dependencies
+Packages/
+DevPackages/
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
