@@ -40,3 +40,7 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Local Roblox place files
+*.rbxl
+*.rbxlx

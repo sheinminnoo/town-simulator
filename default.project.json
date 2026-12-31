@@ -1,0 +1,213 @@
+{
+  "name": "TownSimulator",
+  "tree": {
+    "$className": "DataModel",
+    "$ignoreUnknownInstances": true,
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$ignoreUnknownInstances": true,
+      "DriveView": {
+        "$path": "src/shared/DriveView.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "GroveShop": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Products": {
+          "$path": "src/shared/GroveShop/Products.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "Shelf": {
+          "$path": "src/shared/GroveShop/Shelf.luau",
+          "$ignoreUnknownInstances": true
+        }
+      },
+      "ItemConfig": {
+        "$path": "src/shared/ItemConfig.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "UITheme": {
+        "$path": "src/shared/UITheme.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "VeloCabin": {
+        "$path": "src/shared/VeloCabin.luau",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
+      "Bootstrap": {
+        "$path": "src/server/Bootstrap.server.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "Config": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "CafeConfig": {
+          "$path": "src/server/Config/CafeConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "CareerConfig": {
+          "$path": "src/server/Config/CareerConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "CustomerConfig": {
+          "$path": "src/server/Config/CustomerConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "EconomyConfig": {
+          "$path": "src/server/Config/EconomyConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "JobConfig": {
+          "$path": "src/server/Config/JobConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "VehicleConfig": {
+          "$path": "src/server/Config/VehicleConfig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "VeloAudio": {
+          "$path": "src/server/Config/VeloAudio.luau",
+          "$ignoreUnknownInstances": true
+        }
+      },
+      "MarketServer": {
+        "$path": "src/server/MarketServer.server.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "Services": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "CafeBuilder": {
+          "$path": "src/server/Services/CafeBuilder.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "CafeService": {
+          "$path": "src/server/Services/CafeService.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "CustomerRig": {
+          "$path": "src/server/Services/CustomerRig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "CustomerService": {
+          "$path": "src/server/Services/CustomerService.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "GroveCustomers": {
+          "$path": "src/server/Services/GroveCustomers.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "GroveRig": {
+          "$path": "src/server/Services/GroveRig.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "MarketBuilder": {
+          "$path": "src/server/Services/MarketBuilder.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "PlayerData": {
+          "$path": "src/server/Services/PlayerData.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "ProfileStore": {
+          "$path": "src/server/Services/ProfileStore.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "StockFloor": {
+          "$path": "src/server/Services/StockFloor.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "TestRoad": {
+          "$path": "src/server/Services/TestRoad.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "VehicleBuilder": {
+          "$path": "src/server/Services/VehicleBuilder.luau",
+          "$ignoreUnknownInstances": true
+        }
+      },
+      "StockServer": {
+        "$path": "src/server/StockServer.server.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "StudioWalletTest": {
+        "$path": "src/server/StudioWalletTest.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$properties": {
+          "Disabled": true
+        }
+      },
+      "TownEmoteServer86": {
+        "$path": "src/server/TownEmoteServer86.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "Actions87": true,
+          "Emotes86": true
+        }
+      },
+      "TownServer": {
+        "$path": "src/server/TownServer.server.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "VehicleServer": {
+        "$path": "src/server/VehicleServer.server.luau",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "GroveCamera33": {
+          "$path": "src/client/GroveCamera33.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "GroveClient": {
+          "$path": "src/client/GroveClient.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "MarketHUD": {
+          "$path": "src/client/MarketHUD.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "ShiftHUD": {
+          "$path": "src/client/ShiftHUD.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "SunriseParkingClient95": {
+          "$path": "src/client/SunriseParkingClient95.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "SunriseWind853": {
+          "$path": "src/client/SunriseWind853.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "SunriseWind853": true
+          }
+        },
+        "TownEmoteHUD86": {
+          "$path": "src/client/TownEmoteHUD86.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "Actions87": true,
+            "Emotes86": true
+          }
+        },
+        "VehicleHUD": {
+          "$path": "src/client/VehicleHUD.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "WalletHUD": {
+          "$path": "src/client/WalletHUD.client.luau",
+          "$ignoreUnknownInstances": true
+        }
+      }
+    }
+  }
+}
