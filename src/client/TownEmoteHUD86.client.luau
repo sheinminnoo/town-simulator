@@ -360,6 +360,27 @@ local function toggle()
  scale.Scale=target*.9
  tween:Create(scale,TweenInfo.new(.14,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Scale=target}):Play()
 end
+
+do
+ local phoneButton=dock
+ local gui10=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ local event10=Instance.new("BindableEvent")
+ event10.Name="Phone10_Emotes"
+ local function sync10() event10:SetAttribute("Available",phoneButton.Visible) end
+ sync10() phoneButton:GetPropertyChangedSignal("Visible"):Connect(sync10)
+ event10.Event:Connect(function()
+  if not phoneButton.Visible then return end
+  if active() then choose('Stop') else toggle() end
+ end)
+ event10.Parent=script
+ local function fold10()
+  if not gui10:GetAttribute("SunrisePhoneReady10") then return end
+  local holder=Instance.new("Frame")
+  holder.Name="PhoneDock10" holder.Visible=false holder.Size=UDim2.fromScale(1,1)
+  holder.Parent=phoneButton.Parent phoneButton.Parent=holder
+ end
+ if gui10:GetAttribute("SunrisePhoneReady10") then fold10() else gui10:GetAttributeChangedSignal("SunrisePhoneReady10"):Once(fold10) end
+end
 dock.Activated:Connect(function()
  if active() then choose("Stop") else toggle() end
 end)

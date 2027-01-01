@@ -19,7 +19,23 @@ player progression and multiplayer roleplay.
 - Vehicle driving system
 - In-game economy and inventory
 - Persistent player progression
+- In-game phone, welcome screen and performance HUD
+- Residential housing and door access
+- Day and night cycle, weather and automatic lighting
 - Cross-platform user interface
+
+## Working with the source
+
+This repository contains the Luau code for an existing Roblox place. The full map, models, terrain and remote objects stay in Roblox Studio. Building this repository alone produces a script tree.
+
+| Directory | Contents |
+| --- | --- |
+| `src/server` | Player data, jobs, vehicles, housing and world time |
+| `src/client` | Controls, lighting, weather effects and player interfaces |
+| `src/shared` | Shared configuration, product lists and UI modules |
+| `studio-reference` | Snapshots of scripts maintained in Studio |
+
+See [Rojo setup and script inventory](MIGRATION.md) for the mapping and test procedure.
 
 ## Technology Stack
 
@@ -42,7 +58,7 @@ Currently under active development.
 - [x] Café job system
 - [x] Vehicle prototype
 - [ ] Advanced vehicle mechanics
-- [ ] Residential housing
+- [x] Residential housing prototype
 - [ ] Additional job systems
 - [ ] Environment optimisation
 - [ ] Public beta release
@@ -55,5 +71,5 @@ Shein Minn Oo
 
 ## Licence
 
-Copyright © 2026 Shein Minn Oo.
+Copyright © 2026–2027 Shein Minn Oo.
 All rights reserved for original project content.

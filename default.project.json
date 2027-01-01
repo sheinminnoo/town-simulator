@@ -33,6 +33,17 @@
       "VeloCabin": {
         "$path": "src/shared/VeloCabin.luau",
         "$ignoreUnknownInstances": true
+      },
+      "SunrisePhone10": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Looks": {
+          "$path": "src/shared/SunrisePhone10/Looks.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "Phone10": true
+          }
+        }
       }
     },
     "ServerScriptService": {
@@ -156,6 +167,36 @@
       "VehicleServer": {
         "$path": "src/server/VehicleServer.server.luau",
         "$ignoreUnknownInstances": true
+      },
+      "SunriseClock98": {
+        "$path": "src/server/SunriseClock98.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "Clock98": true
+        }
+      },
+      "SunriseHomes104": {
+        "$path": "src/server/SunriseHomes104.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "SunriseBuild": "109a"
+        }
+      },
+      "SunrisePhone10": {
+        "$path": "src/server/SunrisePhone10.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "Phone10": true,
+          "VIPPassId": 0.0
+        }
+      },
+      "SunriseWeather99": {
+        "$path": "src/server/SunriseWeather99.server.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "Owned99": true,
+          "Preview": "Live"
+        }
       }
     },
     "StarterPlayer": {
@@ -206,6 +247,65 @@
         "WalletHUD": {
           "$path": "src/client/WalletHUD.client.luau",
           "$ignoreUnknownInstances": true
+        },
+        "SunriseArrival984": {
+          "$path": "src/client/SunriseArrival984.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "MusicId": "92406899237442",
+            "Owned984": true
+          }
+        },
+        "SunriseClockHUD98": {
+          "$path": "src/client/SunriseClockHUD98.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "Clock98": true
+          }
+        },
+        "SunriseLighting982": {
+          "$path": "src/client/SunriseLighting982.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "LightMode": false,
+            "Owned982": true,
+            "Preview982": false
+          }
+        },
+        "SunrisePerformance102": {
+          "$path": "src/client/SunrisePerformance102.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "HUD102": true
+          }
+        },
+        "SunrisePhone10": {
+          "$path": "src/client/SunrisePhone10.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "Phone10": true
+          }
+        },
+        "SunriseWeather99": {
+          "$path": "src/client/SunriseWeather99.client.luau",
+          "$ignoreUnknownInstances": true,
+          "$attributes": {
+            "AmbienceId": "111971575115104",
+            "LightMode": false,
+            "Owned99": true
+          }
+        }
+      }
+    },
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "$ignoreUnknownInstances": true,
+      "SunriseWelcome985": {
+        "$path": "src/client/ReplicatedFirst/SunriseWelcome985.client.luau",
+        "$ignoreUnknownInstances": true,
+        "$attributes": {
+          "Automatic": false,
+          "Owned985": true
         }
       }
     }

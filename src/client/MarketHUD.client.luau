@@ -1,3 +1,63 @@
+-- Sunrise 10.3 | shared visual language
+local Lux=(function()
+ local c=Color3.fromHex
+ local a={night=c("0D1929"),base=c("122338"),tile=c("1A3147"),lineColor=c("45647B"),white=c("F4F8FF"),dim=c("B1C8DA"),ice=c("73E6CE"),gold=c("FFBC65"),rose=c("FFADAB"),red=c("49283A")}
+ function a.round(o,r)
+  local k=o:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
+  k.CornerRadius=UDim.new(0,r) k.Parent=o
+ end
+ function a.edge(o,col,fade)
+  local k=o:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+  k.Color=col k.Transparency=fade or .55 k.Thickness=1 k.ApplyStrokeMode=Enum.ApplyStrokeMode.Border k.Parent=o
+  return k
+ end
+ function a.tint(o,x,y,r)
+  local g=o:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+  g.Color=ColorSequence.new(x,y) g.Rotation=r or 42 g.Parent=o
+  o.BackgroundTransparency=0 o.BackgroundColor3=Color3.new(1,1,1)
+ end
+ function a.frame(p,n,x,y,w,h,col,r)
+  local o=Instance.new("Frame") o.Name=n o.BorderSizePixel=0 o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundColor3=col or a.night o.BackgroundTransparency=col and 0 or 1
+  if r then a.round(o,r) end
+  o.Parent=p return o
+ end
+ function a.text(p,n,t,x,y,w,h,size,col,align,weight)
+  local o=Instance.new("TextLabel") o.Name=n o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundTransparency=1 o.Font=weight or Enum.Font.GothamBold o.TextColor3=col o.TextScaled=true
+  o.TextXAlignment=align or Enum.TextXAlignment.Left o.Text=t
+  local fit=Instance.new("UITextSizeConstraint") fit.MinTextSize=8 fit.MaxTextSize=size fit.Parent=o
+  o.Parent=p return o
+ end
+ function a.line(p,x,y,u,v,w,col)
+  local dx,dy=u-x,v-y
+  local o=a.frame(p,"Stroke",(x+u)/2,(y+v)/2,math.sqrt(dx*dx+dy*dy)+w*.55,w,col,w)
+  o.AnchorPoint=Vector2.new(.5,.5) o.Rotation=math.deg(math.atan2(dy,dx)) return o
+ end
+ function a.cross(b)
+  b.Text="" b.BackgroundColor3=a.tile a.round(b,14) a.edge(b,a.dim,.8)
+  a.line(b,16,16,28,28,2,a.white) a.line(b,28,16,16,28,2,a.white)
+ end
+ function a.interact(b)
+  local stroke=a.edge(b,a.dim,.79)
+  local function show(on)
+   stroke.Transparency=on and .06 or .79
+   stroke.Color=on and a.ice or a.dim
+  end
+  b.MouseEnter:Connect(function()show(true)end) b.MouseLeave:Connect(function()show(false)end)
+  b.SelectionGained:Connect(function()show(true)end) b.SelectionLost:Connect(function()show(false)end)
+ end
+ function a.shell(o)
+  a.round(o,23) a.tint(o,c("192E45"),c("0B1524"),62) a.edge(o,c("8BAEC7"),.59)
+ end
+ function a.action(b,primary)
+  b.Font=Enum.Font.GothamBold a.round(b,13)
+  if primary then a.tint(b,a.ice,c("46CFB8"),12) else b.BackgroundColor3=a.tile end
+  a.interact(b)
+ end
+ return a
+end)()
+
 -- StarterPlayer > StarterPlayerScripts > MarketHUD. No client-side money writes.
 local P=game:GetService("Players").LocalPlayer
 local R=game:GetService("ReplicatedStorage")
@@ -179,6 +239,27 @@ local function totals(map)
 end
 local function units(n) return n==1 and "1 item" or n.." items" end
 local dock=button(safe,"Bag","",0,0,96,52,C.Paper,nil,function() openBag() end)
+do
+ local phoneButton=dock
+ local gui10=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ local event10=Instance.new("BindableEvent")
+ event10.Name="Phone10_Bag"
+ local function sync10() event10:SetAttribute("Available",phoneButton.Visible) end
+ sync10() phoneButton:GetPropertyChangedSignal("Visible"):Connect(sync10)
+ event10.Event:Connect(function()
+  if not phoneButton.Visible then return end
+  openBag()
+ end)
+ event10.Parent=script
+ local function fold10()
+  if not gui10:GetAttribute("SunrisePhoneReady10") then return end
+  local holder=Instance.new("Frame")
+  holder.Name="PhoneDock10" holder.Visible=false holder.Size=UDim2.fromScale(1,1)
+  holder.Parent=phoneButton.Parent phoneButton.Parent=holder
+ end
+ if gui10:GetAttribute("SunrisePhoneReady10") then fold10() else gui10:GetAttributeChangedSignal("SunrisePhoneReady10"):Once(fold10) end
+end
+
 dock.AnchorPoint=Vector2.new(1,0)
 dock.Position=UDim2.new(1,-12,0,12)
 outline(dock,M.Line)
@@ -464,12 +545,113 @@ local function drawContent(keep)
     list.CanvasSize=off(0,length)
     list.CanvasPosition=Vector2.new(0,math.clamp(savedY,0,math.max(0,length-height)))
 end
+local function bag103()
+ local l=Lux
+ local g=panel:FindFirstChildOfClass("UIGradient")
+ if mode~="Bag" then
+  if g then g.Enabled=true g.Color=ColorSequence.new(C.Paper,M.Mist) end
+  panel.BackgroundColor3=C.Paper
+  return
+ end
+ l.shell(panel)
+ local heading=top:FindFirstChild("Heading")
+ if heading then
+  heading.TextColor3=l.white heading.Font=Enum.Font.GothamBold
+  heading.TextScaled=false heading.TextSize=w<340 and 17 or 21
+  heading.TextTruncate=Enum.TextTruncate.AtEnd
+ end
+ local badge=top:FindFirstChild("Badge")
+ if badge then badge.BackgroundColor3=l.ice end
+ local bal=top:FindFirstChild("Balance")
+ if bal then
+  bal.BackgroundColor3=Color3.fromHex("1B4146") l.edge(bal,l.ice,.76)
+  local cash=bal:FindFirstChild("Cash")
+  if cash then cash.TextColor3=l.ice cash.Font=Enum.Font.GothamBold end
+ end
+ for _,b in ipairs(top:GetChildren())do
+  if b:IsA("TextButton") then
+   local selected=b.Name==group
+   local closeButton=b.Name=="Close"
+   b.BackgroundColor3=selected and l.ice or l.tile
+   l.round(b,12)
+   if closeButton then
+    for _,v in ipairs(b:GetChildren()) do
+     if v.Name=="Slash" then v.BackgroundColor3=l.white v.Size=off(17,2) v.Position=off(13,21) end
+    end
+   else
+    local label=b:FindFirstChild("Label")
+    if label then
+     label.TextColor3=selected and l.night or (b.Name=="Sort" and l.gold or l.dim)
+     label.Font=Enum.Font.GothamBold
+     label.TextScaled=true
+     local bound=label:FindFirstChildOfClass("UITextSizeConstraint")
+     if bound then bound.MinTextSize=8 bound.MaxTextSize=w<470 and 12 or 15 end
+    end
+   end
+   l.interact(b)
+  end
+ end
+ local list=middle:FindFirstChild("List")
+ if list then
+  list.ScrollBarImageColor3=l.ice
+  local empty=list:FindFirstChild("Empty")
+  if empty then
+   local width,height=list.Size.X.Offset,list.Size.Y.Offset
+   local mid=math.floor(width*.5)
+   local tall=height>=138
+   local topY=math.max(0,(height-(tall and 132 or 53))*.5)
+   if tall then
+    local art=l.frame(list,"Carry",mid-40,topY,80,76)
+    l.frame(art,"Halo",4,1,72,72,l.tile,36)
+    l.edge(l.frame(art,"Loop",29,14,22,25,nil,12),l.ice,0).Thickness=3
+    l.tint(l.frame(art,"Tote",18,29,44,35,l.ice,9),l.ice,Color3.fromHex("399D9C"),76)
+    l.frame(art,"Pocket",32,39,16,11,l.night,5)
+    l.line(art,64,14,74,14,2,l.gold) l.line(art,69,9,69,19,2,l.gold)
+    l.line(art,5,53,11,53,2,l.white) l.line(art,8,50,8,56,2,l.white)
+    topY=topY+78
+   end
+   local all=group=="All"
+   empty.Text=all and "Your bag is empty" or "Nothing in "..group
+   empty.TextColor3=l.white empty.Font=Enum.Font.GothamBold
+   move(empty,4,topY,width-8,26)
+   local limit=empty:FindFirstChildOfClass("UITextSizeConstraint")
+   if limit then limit.MaxTextSize=20 end
+   l.text(list,"Hint",all and "Pick up your first item at Sunrise Market." or "Try another category or select All.",4,topY+27,width-8,20,14,l.dim,Enum.TextXAlignment.Center,Enum.Font.GothamMedium)
+  else
+   for _,item in ipairs(list:GetChildren())do
+    if item:IsA("TextButton") then
+     item.BackgroundColor3=l.tile
+     local title=item:FindFirstChild("NameLabel")
+     if title then title.Font=Enum.Font.GothamBold title.TextColor3=l.white end
+     local desc=item:FindFirstChild("Info")
+     if desc then desc.Font=Enum.Font.GothamMedium desc.TextColor3=l.dim end
+     local num=item:FindFirstChild("Quantity")
+     if num then num.BackgroundColor3=Color3.fromHex("126A62") end
+     l.interact(item)
+    end
+   end
+  end
+ end
+ for _,v in ipairs(bottom:GetChildren())do
+  if v:IsA("TextButton") then
+   v.BackgroundColor3=l.ice l.interact(v) l.round(v,13)
+   local tag=v:FindFirstChild("Label")
+   if tag then tag.TextColor3=l.night tag.Font=Enum.Font.GothamBold end
+  elseif v:IsA("TextLabel") then v.TextColor3=l.dim v.Font=Enum.Font.GothamBold end
+ end
+end
+
 render=function(keep)
     if mode=="" then return end
     local size=safe.AbsoluteSize
     if size.X<1 or size.Y<1 then return end
     w=math.min(824,math.max(282,floor(size.X-20)))
     h=math.min(630,math.max(235,floor(size.Y-14)))
+        if mode=="Bag" then
+     local n=totals(bag)
+     w=math.min(w,n==0 and 540 or 752)
+     h=math.min(h,n==0 and 352 or 536)
+    end
     compact=h<414
     local x,y=floor((size.X-w)/2),floor((size.Y-h)/2)
     move(panel,x,y,w,h)
@@ -480,6 +662,7 @@ render=function(keep)
     drawHeader()
     drawContent(keep)
     drawFooter()
+    bag103()
     if not keep then
         middle.Position=off(0,7)
         tween(middle,M.Lift,{Position=off(0,0)})

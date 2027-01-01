@@ -6,10 +6,12 @@ local HttpService = game:GetService("HttpService")
 local Config = require(script.Parent.Parent.Config.EconomyConfig)
 local studio = RunService:IsStudio()
 local preview = studio and Config.StudioMode == "Preview"
-local storeName = studio and Config.StudioStore or Config.LiveStore
+local publicBeta99 = not studio and game.PlaceId == 91033345099002 and game.PrivateServerId == ""
+local storeName = publicBeta99 and "SunriseBeta99_91033345099002" or (studio and Config.StudioStore or Config.LiveStore)
+assert(not publicBeta99 or (storeName~=Config.LiveStore and storeName~=Config.StudioStore),"Beta save conflict")
 local store
 local memory = {}
-local Store = { Preview = preview }
+local Store = { Preview = preview, PublicBeta99 = publicBeta99 }
 
 local function whole(n, maximum)
     return type(n) == "number" and n >= 0 and n <= maximum and n % 1 == 0

@@ -30,6 +30,9 @@ remote.OnClientEvent:Connect(function(text,mode,id)
  glow.Enabled=glow.Adornee~=nil glow.FillColor=color glow.OutlineColor=color
 end)
 lock.Activated:Connect(function() remote:FireServer("Lock") end)
+game:GetService("UserInputService").InputBegan:Connect(function(k,used)
+ if not used and k.KeyCode==Enum.KeyCode.DPadLeft and lock.Visible and not player:GetAttribute("DrivingId") then remote:FireServer("Lock") end
+end)
 while gui.Parent do
  local id=player:GetAttribute("CarId")
  local car=id and fleet:FindFirstChild("Ride"..id)

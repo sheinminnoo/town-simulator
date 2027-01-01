@@ -1,3 +1,63 @@
+-- Sunrise 10.3 | shared visual language
+local Lux=(function()
+ local c=Color3.fromHex
+ local a={night=c("0D1929"),base=c("122338"),tile=c("1A3147"),lineColor=c("45647B"),white=c("F4F8FF"),dim=c("B1C8DA"),ice=c("73E6CE"),gold=c("FFBC65"),rose=c("FFADAB"),red=c("49283A")}
+ function a.round(o,r)
+  local k=o:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
+  k.CornerRadius=UDim.new(0,r) k.Parent=o
+ end
+ function a.edge(o,col,fade)
+  local k=o:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+  k.Color=col k.Transparency=fade or .55 k.Thickness=1 k.ApplyStrokeMode=Enum.ApplyStrokeMode.Border k.Parent=o
+  return k
+ end
+ function a.tint(o,x,y,r)
+  local g=o:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+  g.Color=ColorSequence.new(x,y) g.Rotation=r or 42 g.Parent=o
+  o.BackgroundTransparency=0 o.BackgroundColor3=Color3.new(1,1,1)
+ end
+ function a.frame(p,n,x,y,w,h,col,r)
+  local o=Instance.new("Frame") o.Name=n o.BorderSizePixel=0 o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundColor3=col or a.night o.BackgroundTransparency=col and 0 or 1
+  if r then a.round(o,r) end
+  o.Parent=p return o
+ end
+ function a.text(p,n,t,x,y,w,h,size,col,align,weight)
+  local o=Instance.new("TextLabel") o.Name=n o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundTransparency=1 o.Font=weight or Enum.Font.GothamBold o.TextColor3=col o.TextScaled=true
+  o.TextXAlignment=align or Enum.TextXAlignment.Left o.Text=t
+  local fit=Instance.new("UITextSizeConstraint") fit.MinTextSize=8 fit.MaxTextSize=size fit.Parent=o
+  o.Parent=p return o
+ end
+ function a.line(p,x,y,u,v,w,col)
+  local dx,dy=u-x,v-y
+  local o=a.frame(p,"Stroke",(x+u)/2,(y+v)/2,math.sqrt(dx*dx+dy*dy)+w*.55,w,col,w)
+  o.AnchorPoint=Vector2.new(.5,.5) o.Rotation=math.deg(math.atan2(dy,dx)) return o
+ end
+ function a.cross(b)
+  b.Text="" b.BackgroundColor3=a.tile a.round(b,14) a.edge(b,a.dim,.8)
+  a.line(b,16,16,28,28,2,a.white) a.line(b,28,16,16,28,2,a.white)
+ end
+ function a.interact(b)
+  local stroke=a.edge(b,a.dim,.79)
+  local function show(on)
+   stroke.Transparency=on and .06 or .79
+   stroke.Color=on and a.ice or a.dim
+  end
+  b.MouseEnter:Connect(function()show(true)end) b.MouseLeave:Connect(function()show(false)end)
+  b.SelectionGained:Connect(function()show(true)end) b.SelectionLost:Connect(function()show(false)end)
+ end
+ function a.shell(o)
+  a.round(o,23) a.tint(o,c("192E45"),c("0B1524"),62) a.edge(o,c("8BAEC7"),.59)
+ end
+ function a.action(b,primary)
+  b.Font=Enum.Font.GothamBold a.round(b,13)
+  if primary then a.tint(b,a.ice,c("46CFB8"),12) else b.BackgroundColor3=a.tile end
+  a.interact(b)
+ end
+ return a
+end)()
+
 -- StarterPlayer / StarterPlayerScripts / ShiftHUD
 local P=game:GetService("Players").LocalPlayer
 local R=game:GetService("ReplicatedStorage")
@@ -160,6 +220,27 @@ local function openCareer()
     if not attr("Target") and not shade.Visible and not shopping.Visible then event:FireServer("Career",0) end
 end
 local careerButton=button(safe,"Career","Career",0,0,96,45,M.Ink,C.Paper,openCareer)
+do
+ local phoneButton=careerButton
+ local gui10=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ local event10=Instance.new("BindableEvent")
+ event10.Name="Phone10_Career"
+ local function sync10() event10:SetAttribute("Available",phoneButton.Visible) end
+ sync10() phoneButton:GetPropertyChangedSignal("Visible"):Connect(sync10)
+ event10.Event:Connect(function()
+  if not phoneButton.Visible then return end
+  openCareer()
+ end)
+ event10.Parent=script
+ local function fold10()
+  if not gui10:GetAttribute("SunrisePhoneReady10") then return end
+  local holder=Instance.new("Frame")
+  holder.Name="PhoneDock10" holder.Visible=false holder.Size=UDim2.fromScale(1,1)
+  holder.Parent=phoneButton.Parent phoneButton.Parent=holder
+ end
+ if gui10:GetAttribute("SunrisePhoneReady10") then fold10() else gui10:GetAttributeChangedSignal("SunrisePhoneReady10"):Once(fold10) end
+end
+
 careerButton.Position=UDim2.new(1,-108,0,72)
 game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
     if not processed and input.KeyCode==Enum.KeyCode.C then
@@ -167,31 +248,46 @@ game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
     end
 end)
 showCareer=function()
-    local info=account
-    local w=clearCard("Career")
-    local hired=info.role~=""
-    text(card,"Title","My career",16,9,w-75,33,23,M.Ink,true)
-    local position=hired and (info.mode.."  /  "..info.role) or "No role selected"
-    text(card,"RoleName",position,16,45,w-32,23,16,M.Slate,true)
-    local label=hasFull(info) and (info.shifts.." shifts   /   Full-time unlocked") or (info.shifts.." / "..info.threshold.." shifts to full-time")
-    text(card,"Level",label,16,72,w-32,23,15,C.Money,true)
-    meter(info,w,100)
-    local fields={{"Market",info.market},{"Café",info.cafe},{"Shelves",info.shelves},
-        {"Served",info.served+info.cafeServed},{"Happy",info.happy+info.cafeHappy}}
-    local step=(w-22)/#fields
-    for i,v in ipairs(fields) do
-        local chip=box(card,"Stat"..i,13+(i-1)*step,117,step-5,53,M.Mist,11)
-        text(chip,"Count",tostring(v[2]),4,3,step-13,25,18,M.Ink)
-        text(chip,"Caption",v[1],4,27,step-13,21,13,M.Slate)
-    end
-    if hired then
-        button(card,"Resign","Resign",14,179,(w-36)/2,46,M.Rose,C.Warning,function()
-            redraw("Resign")
-        end)
-    end
-    local x=hired and (w+8)/2 or 14
-    button(card,"Done","Done",x,179,w-14-x,46,M.Accent,M.Ink,dismiss)
+ local info=account
+ local w=clearCard("Career")
+ local hired=info.role~=""
+ local l=Lux local t,f=l.text,l.frame
+ local bg=f(card,"Backdrop103",0,0,w,238,l.night,21)
+ l.tint(bg,Color3.fromHex("1A374B"),l.night,45)
+ l.edge(bg,l.dim,.62)
+ local quit=card:FindFirstChild("Close")
+ if quit then quit.ZIndex=4 l.cross(quit) end
+ local icon=f(card,"Badge103",14,12,42,42,l.tile,13)
+ l.edge(icon,l.ice,.62)
+ l.edge(f(icon,"Handle",16,10,10,8,nil,3),l.ice,0).Thickness=2
+ f(icon,"Case",8,15,26,17,l.ice,4)
+ f(icon,"Seam",8,21,26,2,l.tile) f(icon,"Lock",19,20,4,5,l.night,1)
+ t(card,"Title","My career",66,9,w-124,27,21,l.white)
+ t(card,"RoleName",hired and (info.mode.."  /  "..info.role) or "No role selected",66,35,w-123,20,14,l.dim,nil,Enum.Font.GothamMedium)
+ local full=hasFull(info)
+ t(card,"Level",full and "Full-time unlocked" or "Full-time progress",15,63,w-135,22,14,l.ice)
+ t(card,"Shifts",full and info.shifts.." shifts" or info.shifts.." / "..info.threshold.." shifts",w-125,63,110,22,14,l.white,Enum.TextXAlignment.Right)
+ local rail=f(card,"Meter",15,91,w-30,7,l.tile,4)
+ local bar=f(rail,"Fill",0,0,0,7,l.ice,4)
+ local target=off((w-30)*math.clamp(info.shifts/math.max(1,info.threshold),0,1),7)
+ if P:GetAttribute("Reduced102") then bar.Size=target else tween(bar,M.Lift,{Size=target}) end
+ local fields={{"Market",info.market},{"Café",info.cafe},{"Shelves",info.shelves},{"Served",info.served+info.cafeServed},{"Happy",info.happy+info.cafeHappy}}
+ local stats=f(card,"Stats",13,110,w-26,55,l.tile,13)
+ local step=(w-26)/5
+ for i,v in ipairs(fields) do
+  local x=(i-1)*step
+  if i>1 then f(stats,"Divider",x,12,1,31,l.dim).BackgroundTransparency=.78 end
+  t(stats,"Count",tostring(v[2]),x+2,4,step-4,26,19,i==5 and l.gold or l.white,Enum.TextXAlignment.Center)
+  t(stats,"Caption",v[1],x+2,29,step-4,20,12,l.dim,Enum.TextXAlignment.Center)
+ end
+ if hired then
+  local resign=button(card,"Resign","Resign",14,178,(w-36)/2,46,l.red,l.rose,function()redraw("Resign")end)
+  l.interact(resign)
+ end
+ local x=hired and (w+8)/2 or 14
+ l.action(button(card,"Done","Done",x,178,w-14-x,46,l.ice,l.night,dismiss),true)
 end
+
 local function choice()
     local w=clearCard("Pick")
     local info=offer.info

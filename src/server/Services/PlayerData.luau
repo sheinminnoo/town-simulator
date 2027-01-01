@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Config = require(script.Parent.Parent.Config.EconomyConfig)
 local Store = require(script.Parent.ProfileStore)
 local studio = RunService:IsStudio()
+local unlimited1093 = Store.PublicBeta99==true or (studio and Store.Preview==true and Config.StudioMode=="Preview")
 local records = {}
 local shuttingDown = false
 local started = false
@@ -40,6 +41,11 @@ local function run(player, r)
     r.session = session
     r.nextSave = os.clock() + Config.AutosaveSeconds + math.random(0, 8)
     if not closing(player, r) then
+        if unlimited1093 then
+            session.data.Money=math.min(9999999,Config.MaximumMoney)
+            player:SetAttribute("PublicBeta99",Store.PublicBeta99==true)
+            player:SetAttribute("Unlimited1093",true)
+        end
         player:SetAttribute("Money", session.data.Money)
         state(player, Store.Preview and "Preview" or "Ready")
         if studio then print("[Town] Loaded", player.UserId, session.data.Money, Config.StudioMode) end
@@ -141,6 +147,7 @@ local function change(player, amount, direction)
         or amount % 1 ~= 0 then return false, "Invalid amount" end
     local r = writable(player)
     if not r then return false, "Profile unavailable" end
+    if Store.PublicBeta99 then amount=0 elseif unlimited1093 and direction==-1 then return true,r.session.data.Money end
     local balance = r.session.data.Money + direction * amount
     if balance < 0 then return false, "Insufficient funds" end
     if balance > Config.MaximumMoney then return false, "Balance limit" end
@@ -204,7 +211,7 @@ function Data.BuyCart(player, entries, shop)
         total = total + item.Price * qty
     end
     if lines == 0 then return false, "Cart is empty" end
-    if total > profile.Money then return false, "Not enough B$" end
+    if not unlimited1093 and total > profile.Money then return false, "Not enough B$" end
     local old = profile.Inventory
     profile.Inventory = updated
     local ok, balance = change(player, total, -1)
@@ -222,7 +229,7 @@ function Data.BuyOne(player, id)
     if not contents then return false, "Bag unavailable" end
     local count = contents[id] or 0
     if count >= Catalog.StackLimit then return false, "Item limit reached" end
-    if profile.Money < item.Price then return false, "Not enough B$" end
+    if not unlimited1093 and profile.Money < item.Price then return false, "Not enough B$" end
 
     -- The existing change() handles dirty state, save scheduling and the HUD.
     -- The inventory write precedes any possible Money change signal.
@@ -389,5 +396,38 @@ function Data.GrovePurchase(player,entries,receipt)
  return ok,balance
 end
 
+
+local homeCost104={750,8500}
+-- HomeKeys1101 uses 1 for Willow, 2 for Cedar and 3 for both.
+-- Old levels are a single property. Keep the old value as historical data.
+function Data.Home104(p)
+ local r=writable(p)
+ if not r then return nil end
+ local d=r.session.data
+ local keys=d.HomeKeys1101
+ if keys==nil then
+  keys=d.HomeLevel104 or 0
+  if keys==3 then return nil end
+ end
+ if keys==0 or keys==1 or keys==2 or keys==3 then return keys end
+end
+function Data.Owns1101(keys,n)
+ return (n==1 or n==2) and (keys==n or keys==3)
+end
+function Data.BuyHome104(p,n,quote)
+ local r=writable(p)
+ local keys=Data.Home104(p)
+ if not r or keys==nil then return false,"Profile unavailable" end
+ if n~=1 and n~=2 then return false,"Invalid house" end
+ if Data.Owns1101(keys,n) then return false,"Already owned" end
+ local cost=homeCost104[n]
+ if quote~=cost then return false,"Price changed. Reopen Houses." end
+ local d=r.session.data
+ local previous=d.HomeKeys1101
+ d.HomeKeys1101=keys+n
+ local ok,reason=Data.TryDebit(p,cost)
+ if not ok then d.HomeKeys1101=previous return false,reason end
+ return true,(n==1 and "Willow" or "Cedar").." keys added to Houses"
+end
 
 return table.freeze(Data)

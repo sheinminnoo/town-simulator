@@ -1,3 +1,63 @@
+-- Sunrise 10.3 | shared visual language
+local Lux=(function()
+ local c=Color3.fromHex
+ local a={night=c("0D1929"),base=c("122338"),tile=c("1A3147"),lineColor=c("45647B"),white=c("F4F8FF"),dim=c("B1C8DA"),ice=c("73E6CE"),gold=c("FFBC65"),rose=c("FFADAB"),red=c("49283A")}
+ function a.round(o,r)
+  local k=o:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
+  k.CornerRadius=UDim.new(0,r) k.Parent=o
+ end
+ function a.edge(o,col,fade)
+  local k=o:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+  k.Color=col k.Transparency=fade or .55 k.Thickness=1 k.ApplyStrokeMode=Enum.ApplyStrokeMode.Border k.Parent=o
+  return k
+ end
+ function a.tint(o,x,y,r)
+  local g=o:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+  g.Color=ColorSequence.new(x,y) g.Rotation=r or 42 g.Parent=o
+  o.BackgroundTransparency=0 o.BackgroundColor3=Color3.new(1,1,1)
+ end
+ function a.frame(p,n,x,y,w,h,col,r)
+  local o=Instance.new("Frame") o.Name=n o.BorderSizePixel=0 o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundColor3=col or a.night o.BackgroundTransparency=col and 0 or 1
+  if r then a.round(o,r) end
+  o.Parent=p return o
+ end
+ function a.text(p,n,t,x,y,w,h,size,col,align,weight)
+  local o=Instance.new("TextLabel") o.Name=n o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(w,h)
+  o.BackgroundTransparency=1 o.Font=weight or Enum.Font.GothamBold o.TextColor3=col o.TextScaled=true
+  o.TextXAlignment=align or Enum.TextXAlignment.Left o.Text=t
+  local fit=Instance.new("UITextSizeConstraint") fit.MinTextSize=8 fit.MaxTextSize=size fit.Parent=o
+  o.Parent=p return o
+ end
+ function a.line(p,x,y,u,v,w,col)
+  local dx,dy=u-x,v-y
+  local o=a.frame(p,"Stroke",(x+u)/2,(y+v)/2,math.sqrt(dx*dx+dy*dy)+w*.55,w,col,w)
+  o.AnchorPoint=Vector2.new(.5,.5) o.Rotation=math.deg(math.atan2(dy,dx)) return o
+ end
+ function a.cross(b)
+  b.Text="" b.BackgroundColor3=a.tile a.round(b,14) a.edge(b,a.dim,.8)
+  a.line(b,16,16,28,28,2,a.white) a.line(b,28,16,16,28,2,a.white)
+ end
+ function a.interact(b)
+  local stroke=a.edge(b,a.dim,.79)
+  local function show(on)
+   stroke.Transparency=on and .06 or .79
+   stroke.Color=on and a.ice or a.dim
+  end
+  b.MouseEnter:Connect(function()show(true)end) b.MouseLeave:Connect(function()show(false)end)
+  b.SelectionGained:Connect(function()show(true)end) b.SelectionLost:Connect(function()show(false)end)
+ end
+ function a.shell(o)
+  a.round(o,23) a.tint(o,c("192E45"),c("0B1524"),62) a.edge(o,c("8BAEC7"),.59)
+ end
+ function a.action(b,primary)
+  b.Font=Enum.Font.GothamBold a.round(b,13)
+  if primary then a.tint(b,a.ice,c("46CFB8"),12) else b.BackgroundColor3=a.tile end
+  a.interact(b)
+ end
+ return a
+end)()
+
 -- StarterPlayer / StarterPlayerScripts / VehicleHUD
 local P=game:GetService("Players").LocalPlayer
 local RS=game:GetService("ReplicatedStorage")
@@ -50,7 +110,7 @@ safe.Size=UDim2.fromScale(1,1)
 local shade=box(safe,"Shade",0,0,0,0,M.Ink)
 shade.Size=UDim2.fromScale(1,1)
 shade.Active,shade.Visible,shade.BackgroundTransparency=true,false,0.35
-local card=box(shade,"Garage",0,0,332,248,C.Paper,21)
+local card=box(shade,"Garage",0,0,354,258,C.Paper,21)
 local scale=Instance.new("UIScale")
 scale.Parent=card
 local driving=box(safe,"Driving",0,0,0,0)
@@ -84,6 +144,27 @@ local function open()
 	if available() and not shade.Visible then event:FireServer("Open") end
 end
 local dock=button(safe,"Cars","Cars",0,0,108,45,M.Accent,M.Ink,open)
+do
+ local phoneButton=dock
+ local gui10=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ local event10=Instance.new("BindableEvent")
+ event10.Name="Phone10_Cars"
+ local function sync10() event10:SetAttribute("Available",phoneButton.Visible) end
+ sync10() phoneButton:GetPropertyChangedSignal("Visible"):Connect(sync10)
+ event10.Event:Connect(function()
+  if not phoneButton.Visible then return end
+  open()
+ end)
+ event10.Parent=script
+ local function fold10()
+  if not gui10:GetAttribute("SunrisePhoneReady10") then return end
+  local holder=Instance.new("Frame")
+  holder.Name="PhoneDock10" holder.Visible=false holder.Size=UDim2.fromScale(1,1)
+  holder.Parent=phoneButton.Parent phoneButton.Parent=holder
+ end
+ if gui10:GetAttribute("SunrisePhoneReady10") then fold10() else gui10:GetAttributeChangedSignal("SunrisePhoneReady10"):Once(fold10) end
+end
+
 local function sync()
 	local show=available() and not shade.Visible
 	dock.Visible=show
@@ -118,45 +199,83 @@ local function choose(kind)
 	event:FireServer("Choose",id,kind)
 end
 local function draw(view)
-	mode=view
-	for _,v in ipairs(card:GetChildren()) do if v:IsA("GuiObject") then v:Destroy() end end
-	local o=offer
-	local heading=view=="Menu" and "Get a ride" or (view=="Own" and "My ride" or "Confirm")
-	label(card,"Title",heading,12,9,136,36,22,M.Ink)
-	label(card,"Cash",T.Money(o.cash),152,9,119,36,18,C.Money)
-	button(card,"Close","X",281,5,44,44,M.Rose,C.Warning,close)
-	if view=="Menu" then
-		local function row(k,y,bg)
-			local b=button(card,k,"",12,y,308,70,bg,M.Ink,function()
-				if o.cash<o[k] then toast("Not enough B$") return end
-				selected=k
-				draw("Confirm")
-			end)
-			local f=box(b,"Art",6,9,72,50)
-			icon(f,k=="Taxi")
-			label(b,"Type",k=="Car" and "Aster Velo" or "Town taxi",80,8,115,29,18,M.Ink)
-			label(b,"Detail","Self-drive",80,36,115,23,14,M.Slate)
-			local price=box(b,"Price",202,13,96,44,o.cash>=o[k] and M.Accent or M.Rose,12)
-			label(price,"Cost",T.Money(o[k]),3,0,90,44,17,M.Ink)
-		end
-		row("Car",56,M.Blue)
-		row("Taxi",133,M.Lemon)
-		label(card,"Hint","Nearest free road space  /  One vehicle",10,210,312,28,14,M.Slate)
-	else
-		local own=view=="Own"
-		local k=own and o.kind or selected
-		local f=box(card,"Art",130,47,72,49)
-		icon(f,k=="Taxi")
-		label(card,"Heading",own and ("Store your "..k:lower().."?") or ("Spawn "..k:lower().." for "..T.Money(o[k]).."?"),9,98,314,30,20,M.Ink)
-		label(card,"Sub",own and "You can keep driving for free." or (T.Money(o.cash-o[k]).." left after spawning"),8,130,316,24,15,C.Money)
-		label(card,"Terms","Each new spawn costs B$. No refund.",9,155,314,24,14,M.Slate)
-		button(card,"Back",own and "Keep" or "Back",14,188,140,46,M.Mist,M.Ink,function()
-			if own then close() else draw("Menu") end
-		end)
-		button(card,"Confirm",own and "Store" or "Spawn",163,188,155,46,own and M.Rose or M.Accent,
-			own and C.Warning or M.Ink,function() choose(own and "Store" or k) end)
-	end
+ mode=view
+ for _,v in ipairs(card:GetChildren())do if v:IsA("GuiObject") then v:Destroy() end end
+ local l=Lux
+ local t,f=l.text,l.frame
+ local center=Enum.TextXAlignment.Center
+ local o=offer
+ l.shell(card)
+ local function carArt(p,taxi)
+  local paint=taxi and l.gold or Color3.fromHex("FF7951")
+  local trim=taxi and Color3.fromHex("DC8D30") or Color3.fromHex("D94C39")
+  for i=0,3 do
+   local lane=l.line(p,6+i*13,39,30+i*13,7,6,l.white)
+   lane.BackgroundTransparency=.94
+  end
+  f(p,"Shadow",4,43,79,5,l.night,4)
+  local roof=f(p,"Roof",16,11,48,23,paint,9)
+  l.tint(roof,l.white,paint,83)
+  f(p,"Glass",19,14,42,19,l.night,7)
+  f(p,"Pillar",38,13,3,14,paint,2)
+  l.line(p,24,22,30,16,2,l.dim).BackgroundTransparency=.48
+  local body=f(p,"Body",4,24,76,17,paint,7) l.tint(body,paint,trim,86)
+  f(p,"Trim",7,26,67,2,l.white,1).BackgroundTransparency=.47
+  f(p,"Lamp",71,29,9,5,l.white,3)
+  f(p,"Handle",41,30,6,2,l.night,1)
+  if taxi then
+   f(p,"Sign",31,5,17,6,l.gold,2)
+   for i=0,4 do f(p,"Check",32+4*i,33+i%2*3,4,3,l.night) end
+  end
+  for _,x in ipairs({14,54})do
+   f(p,"Tyre",x,33,15,15,l.night,8)
+   f(p,"Rim",x+3,36,9,9,l.dim,5)
+   f(p,"Hub",x+6,39,3,3,l.tile,2)
+  end
+ end
+ t(card,"Section","SUNRISE   /   GARAGE",18,7,154,15,10,l.ice)
+ t(card,"Title",view=="Menu" and "Choose a ride" or view=="Own" and "My vehicle" or "Confirm ride",17,21,171,30,22,l.white)
+ t(card,"Cash",T.Money(o.cash),184,13,106,34,16,l.ice,Enum.TextXAlignment.Right)
+ l.cross(button(card,"Close","",301,7,44,44,l.tile,l.white,close))
+ if view=="Menu" then
+  local function row(k,y)
+   local taxi=k=="Taxi"
+   local cost=o[k] local allowed=o.cash>=cost
+   local b=button(card,k,"",13,y,328,74,l.tile,l.white,function()
+    if not allowed then toast("Not enough B$") return end
+    selected=k draw("Confirm")
+   end)
+   l.round(b,16) l.interact(b)
+   l.tint(b,taxi and Color3.fromHex("433846") or Color3.fromHex("1B4350"),l.tile,15)
+   carArt(f(b,"Art",7,9,84,54),taxi)
+   t(b,"Type",taxi and "Town taxi" or "Aster Velo",101,13,117,25,18,l.white)
+   t(b,"Detail","Self-drive",101,38,110,20,13,l.dim,nil,Enum.Font.GothamMedium)
+   local chip=f(b,"Price",222,16,95,42,allowed and (taxi and l.gold or l.ice) or l.red,13)
+   t(chip,"Cost",T.Money(cost),4,0,87,42,16,allowed and l.night or l.rose,center)
+  end
+  row("Car",60) row("Taxi",142)
+  t(card,"Hint","One vehicle at a time  •  Nearest open road",9,220,336,32,12,l.dim,center,Enum.Font.GothamMedium)
+ else
+  local own=view=="Own" local k=own and o.kind or selected
+  carArt(f(card,"Art",135,54,84,53),k=="Taxi")
+  local name=k=="Taxi" and "Town taxi" or "Aster Velo"
+  if own then
+   t(card,"Heading",name,10,107,334,28,21,l.white,center)
+   local recall=button(card,"Recall","Recall to nearest road  ·  Free",14,143,326,46,l.ice,l.night,function()choose("Recall")end)
+   l.action(recall,true)
+   l.action(button(card,"Keep","Keep",14,197,144,47,l.tile,l.white,close),false)
+   l.action(button(card,"Store","Store",167,197,173,47,l.rose,l.red,function()choose("Store")end),false)
+   return
+  end
+  t(card,"Heading",own and "Store "..name.."?" or name.."  •  "..T.Money(o[k]),10,107,334,28,21,l.white,center)
+  t(card,"Sub",own and "Keep driving at no extra cost." or T.Money(o.cash-o[k]).." remaining",9,136,336,25,16,l.ice,center)
+  t(card,"Terms","Each new spawn costs B$. No refunds.",10,162,334,22,13,l.dim,center)
+  l.action(button(card,"Back",own and "Keep" or "Back",14,197,144,47,l.tile,l.white,function()if own then close()else draw("Menu")end end),false)
+  local ok=button(card,"Confirm",own and "Store" or "Spawn",167,197,173,47,l.ice,l.night,function()choose(own and "Store" or k)end)
+  l.action(ok,true)
+ end
 end
+
 local function updateRide()
 	local id=P:GetAttribute("CarId")
 	local model=id and cars:FindFirstChild("Ride"..id)
@@ -262,10 +381,15 @@ local more=tile("Options","",ink,white,function()
     openTools=not openTools
     layout()
 end)
-for i=-1,1 do
-    local dot=box(more,"Dot",0,0,4,4,white,2)
-    dot.Position=UDim2.new(0.5,i*7-2,0.5,-2)
+local folded103=Lux.frame(more,"Controls",0,0,44,44)
+for i,x in ipairs({17,27,19}) do
+ local y=6+i*8
+ Lux.line(folded103,11,y,33,y,2,Lux.ice)
+ Lux.frame(folded103,"Knob",x-3,y-3,6,6,Lux.white,3)
 end
+local expanded103=Lux.frame(more,"Dismiss",0,0,44,44)
+Lux.line(expanded103,14,14,30,30,2,Lux.white)
+Lux.line(expanded103,14,30,30,14,2,Lux.white)
 local pads={}
 local function pad(n,text,col,fg,size)
     local b=tile(n,text,col,fg)
@@ -294,17 +418,63 @@ pad("Stop","BRAKE",ink,rgb(255,159,153),11)
 pad("Back","REV",ink,white,13)
 pad("Horn","HORN",ink,white,11)
 pad("Rear","REAR",ink,white,12)
-local cluster=box(driving,"Instruments",0,0,174,54,ink,14)
+local cluster=box(driving,"Instruments",0,0,202,68,Lux.night,19)
 local dashScale=Instance.new("UIScale")
 dashScale.Parent=cluster
-local digits=label(cluster,"Speed","0",4,1,62,37,32,white)
-local unit=label(cluster,"Unit","KM/H",64,6,41,26,12,mint)
-local gear=label(cluster,"Gear","N",133,4,34,30,17,ink)
-gear.BackgroundColor3=amber
-gear.BackgroundTransparency=0
-T.Round(gear,8)
+Lux.shell(cluster)
+Lux.round(cluster,18)
+local digits=Lux.text(cluster,"Speed","0",8,3,76,47,40,Lux.white,Enum.TextXAlignment.Right,Enum.Font.GothamBlack)
+local unit=Lux.text(cluster,"Unit","KM/H",91,19,48,23,13,Lux.ice)
+local gear=Lux.text(cluster,"Gear","N",151,9,39,36,20,Lux.night,Enum.TextXAlignment.Center)
+gear.BackgroundColor3=Lux.gold gear.BackgroundTransparency=0 Lux.round(gear,11)
+Lux.frame(cluster,"Rule",139,12,1,30,Lux.lineColor)
 local dots={}
-for i=1,15 do dots[i]=box(cluster,"Rev",11+(i-1)*10.2,40,8,4,ash,2) end
+for i=1,15 do
+ local d=box(cluster,"Rev",12+(i-1)*12,53,10,6,ash,3)
+ d.Rotation=-12 dots[i]=d
+end
+local function tools103()
+ local l=Lux
+ local defs={
+  Horn={{5,12,11,12,21,5,21,25,11,18,5,18,5,12},{25,10,28,15,25,20}},
+  Rear={{5,8,25,8,28,19,2,19,5,8},{15,20,15,25},{10,25,20,25}},
+  Wipe={{3,11,10,7,20,7,27,11,23,22,7,22,3,11},{15,22,23,11}},
+  Ignition={{15,3,15,15},{9,7,5,12,5,19,10,25,20,25,25,19,25,12,21,7}},
+  Lights={{13,6,21,6,26,10,26,20,21,24,13,24,13,6},{3,9,9,9},{3,15,9,15},{3,21,9,21}},
+  View={{4,9,11,9,13,6,19,6,21,9,27,9,27,24,4,24,4,9},{11,16,15,12,19,16,15,20,11,16}},
+  Exit={{16,7,5,7,5,24,16,24},{12,15,27,15},{21,9,27,15,21,21}},
+  Park={{11,23,11,7,19,7,22,10,22,14,19,17,11,17},{6,6,3,12,3,19,6,24},{25,6,28,12,28,19,25,24}}
+ }
+ for _,b in ipairs(driving:GetChildren())do
+  if b:IsA("TextButton") then
+   l.round(b,13)
+   if b.Name=="Options" then
+    b.BackgroundColor3=l.night
+    for _,v in ipairs(b:GetChildren())do if v.Name=="Dot" then v.BackgroundColor3=l.ice end end
+   end
+   local paths=defs[b.Name]
+   if paths then
+    local sign=l.frame(b,"Symbol",0,0,30,30)
+    sign.AnchorPoint=Vector2.new(.5,0) sign.Position=UDim2.new(.5,0,0,1)
+    local stripes={}
+    for _,path in ipairs(paths)do
+     for i=1,#path-3,2 do stripes[#stripes+1]=l.line(sign,path[i],path[i+1],path[i+2],path[i+3],2,b.TextColor3) end
+    end
+    local title=l.text(b,"Caption",b.Text,0,0,1,14,10,b.TextColor3,Enum.TextXAlignment.Center)
+    title.Size=UDim2.new(1,-2,0,14) title.Position=UDim2.new(0,1,1,-16)
+    b.TextTransparency=1
+    local function sync103()
+     title.Text=b.Text title.TextColor3=b.TextColor3
+     for _,v in ipairs(stripes)do v.BackgroundColor3=b.TextColor3 end
+    end
+    b:GetPropertyChangedSignal("Text"):Connect(sync103)
+    b:GetPropertyChangedSignal("TextColor3"):Connect(sync103)
+   end
+  end
+ end
+end
+tools103()
+
 local status=label(driving,"Status","",0,0,142,28,13,white)
 status.BackgroundTransparency=0.06
 status.BackgroundColor3=ink
@@ -316,9 +486,9 @@ T.Round(shortcuts,9)
 local function inside() return modeIndex==2 and not inputs.Rear end
 layout=function()
     local w,h=safe.AbsoluteSize.X,safe.AbsoluteSize.Y
-    local k=math.clamp(math.min((w-12)/332,(h-8)/248),0.5,1)
+    local k=math.clamp(math.min((w-18)/354,(h-16)/258),.35,1.18)
     scale.Scale=k
-    card.Position=off((w-332*k)/2,(h-248*k)/2)
+    card.Position=off((w-354*k)/2,(h-258*k)/2)
     dock.Position=off((w-108)/2,h-57)
     notice.Position=off((w-292)/2,session and 59 or 12)
     local touch=UI.TouchEnabled and (not UI.KeyboardEnabled or UI:GetLastInputType()==Enum.UserInputType.Touch)
@@ -327,7 +497,9 @@ layout=function()
     local y=h-d-12
     if touch and w<495 and h>390 and inside() then y=h-math.floor(w*0.30)-d-12 end
     put(more,w-54,8,44,44)
-    more.BackgroundTransparency=openTools and 0.04 or 0.35
+    more.BackgroundTransparency=.05
+    more.BackgroundColor3=openTools and Lux.tile or Lux.night
+    folded103.Visible=not openTools expanded103.Visible=openTools
     if openTools then status.Visible=false end
     for _,t in pairs(pads) do t[1].Visible=touch end
     put(left,10,y,d,d)
@@ -342,22 +514,24 @@ layout=function()
     hold.Visible=touch or openTools
     view.Visible=touch or openTools
     local tools=touch and {leave,light,power,wipeButton} or {leave,view,light,power,wipeButton,hold,pads.Rear[1],pads.Horn[1]}
-    local start=touch and 128 or 61
-    local cols=math.max(1,math.floor((w-start)/68))
-    if touch and cols<4 then cols=math.max(1,math.min(4,math.floor((w-10)/68))) start=10 end
+        local cols=math.max(2,math.min(4,math.floor((w-16)/69)))
+    local first=touch and ((w>=422) and 130 or 10) or 62
+    if w-first-8<cols*69 then first=10 end
+    local y0=first==10 and 60 or 8
+    local wh=h<330 and 47 or 53
     for i,b in ipairs(tools) do
-        b.Visible=openTools
-        local row=math.floor((i-1)/cols)
-        put(b,w-start-62-((i-1)%cols)*68,(start==10 and 58 or 8)+row*50,62,44)
+     b.Visible=openTools
+     put(b,w-first-63-((i-1)%cols)*69,y0+math.floor((i-1)/cols)*(wh+6),63,wh)
     end
     shortcuts.Visible=not touch and openTools and w>725 and h>=420
     shortcuts.Position=off((w-695)/2,h-31)
-    local sc=math.clamp(math.min(w/680,h/435),0.69,1.13)
+        local sc=math.clamp(math.min(w/710,h/465),.73,1.16)
+    if touch and wide then sc=math.min(sc,(w-4*d-54)/202) end
     dashScale.Scale=sc
-    local dy=h-54*sc-(shortcuts.Visible and 42 or 12)
-    if touch and not wide then dy=h-135-54*sc end
-    cluster.Visible=not inside()
-    cluster.Position=off((w-174*sc)/2,dy)
+    local dy=h-68*sc-(shortcuts.Visible and 42 or 12)
+    if touch and not wide then dy=h-d-75-68*sc end
+    cluster.Visible=not inside() and not (openTools and w<415 and h<365)
+    cluster.Position=off((w-202*sc)/2,dy)
     status.Position=off(10,openTools and (touch and 61 or 110) or 12)
 end
 safe:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
@@ -368,7 +542,7 @@ local function readout(speed,top,running)
     gear.Text=handBrake and km<=1 and "P" or speed< -0.5 and "R" or speed>0.5 and "D" or "N"
     local lit=running and math.min(15,1+math.floor(math.abs(speed)/top*14)) or 0
     for i,b in ipairs(dots) do b.BackgroundColor3=i>lit and ash or (i>12 and amber or mint) end
-    wipeButton.BackgroundColor3=wet() and ash or ink
+    wipeButton.BackgroundColor3=wet() and Lux.tile or ink wipeButton.TextColor3=wet() and Lux.ice or white
     wipeButton.Text=wet() and "WIPING" or "WIPE"
     wipeButton.TextSize=11
     local on=car and car:GetAttribute("Headlights")
@@ -380,7 +554,7 @@ local function readout(speed,top,running)
     power.TextColor3=running and white or ink
     hold.Text=handBrake and "P ON" or "P"
     hold.BackgroundColor3=handBrake and C.Warning or ink
-    status.Text=inputs.Rear and "REAR VIEW" or not running and (UI.TouchEnabled and "…   /   START" or "E   START ENGINE") or handBrake and "PARK BRAKE" or ""
+    status.Text=inputs.Rear and "REAR VIEW" or not running and (UI.TouchEnabled and "…   /   START" or (UI:GetLastInputType().Name:sub(1,7)=="Gamepad" and "Y   START ENGINE" or "E   START ENGINE")) or handBrake and "PARK BRAKE" or ""
     status.Visible=status.Text~="" and not openTools
     for n,t in pairs(pads) do
         t[1].BackgroundColor3=inputs[n] and (t[2]==ink and ash or mint) or t[2]
@@ -445,7 +619,27 @@ local function testTarget()
 end
 local act={[K.B]=wipe,[K.F]=exit,[K.E]=motor,[K.V]=cycle,[K.L]=lights,[K.P]=park}
 if Run:IsStudio() then act[K.T]=testTarget end
+-- Classic server accepts only -1, 0 and 1.
+local padActs102={[K.ButtonY]=motor,[K.ButtonX]=exit,[K.ButtonR1]=cycle,[K.ButtonA]=park,[K.DPadUp]=lights,[K.DPadLeft]=act[K.B]}
+local padKeys102={[K.ButtonB]="Stop",[K.ButtonL1]="Horn",[K.DPadDown]="Rear",[K.ButtonL3]="Hand"}
+UI.GamepadDisconnected:Connect(function() if session then resetKeys() end end)
 local function key(_,state,input)
+    local k102=input.KeyCode
+    if input.UserInputType.Name:sub(1,7)=="Gamepad" then
+        if not session or Gui.MenuIsOpen or UI:GetFocusedTextBox() then keys[k102]=nil return Enum.ContextActionResult.Pass end
+        local began=state==Enum.UserInputState.Begin
+        local live102=began or state==Enum.UserInputState.Change
+        if began and padActs102[k102] then padActs102[k102]() end
+        local cmd=padKeys102[k102]
+        if k102==K.Thumbstick1 then
+            local x=input.Position.X
+            cmd=x>.22 and "Right" or x<-.22 and "Left" or nil
+        elseif k102==K.ButtonR2 or k102==K.ButtonL2 then
+            cmd=(began or input.Position.Z>.14) and (k102==K.ButtonR2 and "Go" or "Back") or nil
+        end
+        keys[k102]=live102 and cmd or nil
+        return Enum.ContextActionResult.Sink
+    end
     local code=input.KeyCode
     if UI:GetFocusedTextBox() then keys[code]=nil return Enum.ContextActionResult.Pass end
     local down=state==Enum.UserInputState.Begin
@@ -566,6 +760,11 @@ local function reverseScan(dt,speed)
     end
     sensor:SetAttribute("Urgent",dist<=1.5)
 end
+local keyHelp102=shortcuts.Text
+local function padHelp102()
+ shortcuts.Text=UI:GetLastInputType().Name:sub(1,7)=="Gamepad" and "RT / LT  Drive   LS  Steer   B  Brake   A  Park   Y  Engine   RB  View   LB  Horn   X  Exit" or keyHelp102
+end
+UI.LastInputTypeChanged:Connect(padHelp102) padHelp102()
 local function drive()
     removeTarget()
     clearSensor()
@@ -587,7 +786,7 @@ local function drive()
         end
         oldTouches=Gui.TouchControlsEnabled
         Gui.TouchControlsEnabled=false
-        CAS:BindActionAtPriority("TownDrive",key,false,4000,K.W,K.S,K.A,K.D,K.Up,K.Down,K.Left,K.Right,K.Space,K.F,K.B,K.T,K.LeftShift,K.RightShift,K.E,K.H,K.X,K.V,K.P,K.L)
+        CAS:BindActionAtPriority("TownDrive",key,false,4000,K.Thumbstick1,K.ButtonL2,K.ButtonR2,K.ButtonX,K.ButtonY,K.ButtonA,K.ButtonB,K.ButtonL1,K.ButtonR1,K.ButtonL3,K.DPadDown,K.DPadUp,K.DPadLeft,K.W,K.S,K.A,K.D,K.Up,K.Down,K.Left,K.Right,K.Space,K.F,K.B,K.T,K.LeftShift,K.RightShift,K.E,K.H,K.X,K.V,K.P,K.L)
     else
         for o,enabled in pairs(muted) do if o.Parent then o.Enabled=enabled end end
         muted={}

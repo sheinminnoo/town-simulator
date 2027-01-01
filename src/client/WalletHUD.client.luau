@@ -117,7 +117,7 @@ local function render()
         status.Text = state=="Saved" and (job.." • saved") or job
     end
     if type(value) == "number" and state ~= "Loading" and state ~= "Unavailable" then
-        balance.Text = Theme.Money(value)
+        balance.Text = player:GetAttribute("Unlimited1093") and "B$ ∞" or Theme.Money(value)
         if previous ~= nil and previous ~= value then popup(value - previous) end
         previous = value
     else
@@ -127,6 +127,7 @@ end
 
 player:GetAttributeChangedSignal("StockTarget"):Connect(render)
 player:GetAttributeChangedSignal("Money"):Connect(render)
+player:GetAttributeChangedSignal("Unlimited1093"):Connect(render)
 player:GetAttributeChangedSignal("ProfileState"):Connect(render)
 render()
 screen.Parent = gui

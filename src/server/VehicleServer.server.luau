@@ -549,7 +549,45 @@ remote.OnServerEvent:Connect(function(player, action, ...)
 			return
 		end
 
-		if a == "Store" and vehicle and not vehicle.driver and not vehicle.attempt and not vehicle.seat.Occupant then
+		if a=="Recall" then
+ local car,who,body,times=vehicle,player,characterRoot,playerDelays
+ if not car or car.driver or car.attempt or car.exiting or car.seat.Occupant or car.seat:FindFirstChild("SeatWeld") or not car.root.Parent then
+  return message(who,"Park and exit the vehicle first.")
+ end
+ if who:GetAttribute("Inside104") or body.Position.X>3700 then return message(who,"Return to town before recalling your ride.") end
+ if now<(times.recall97 or 0) then return message(who,"Please wait before recalling again.") end
+ times.recall97=now+4
+ local best,dist=nil,math.huge
+ local cfg=road
+ local check=makeOverlapParams(car.model)
+ local function try(cf)
+  local delta=(cf.Position-body.Position).Magnitude
+  if delta>=dist or delta>600 then return end
+  if isFree(cf*CFrame.new(0,3.55,0),Vector3.new(9.5,6.7,14),check) then best,dist=cf,delta end
+ end
+ for _,slot in ipairs(cfg.slots) do try(slot) end
+ local streets=workspace:FindFirstChild("SunriseRoads92")
+ local ridge=streets and streets:FindFirstChild("Ridge Drive")
+ if ridge then
+  for _,part in ipairs(ridge:GetChildren())do
+   if part:IsA("BasePart") and part.Name=="Uphill lane" and part.Material==Enum.Material.Asphalt then
+    local lane=part.CFrame
+    local width=part.Size.X
+    if width>=22 then
+     for _,side in ipairs({-1,1})do try(lane*CFrame.new(side*5.8,part.Size.Y/2,0)*CFrame.Angles(0,side==1 and 0 or math.pi,0))end
+    end
+   end
+  end
+ end
+ if not best then return message(who,"No clear road nearby. Your ride has not moved.") end
+ car.root.Anchored=true
+ car.root.AssemblyLinearVelocity=Vector3.zero car.root.AssemblyAngularVelocity=Vector3.zero
+ car.pose=best car.speed=0 car.gas=0 car.steer=0 car.turn=0 car.pause=0
+ car.root.CFrame=best*CFrame.new(0,1.86,0)
+ return message(who,"Ride recalled to the nearest clear road. No charge.")
+end
+
+        if a == "Store" and vehicle and not vehicle.driver and not vehicle.attempt and not vehicle.seat.Occupant then
 			removeVehicle(player)
 			message(player, "Vehicle stored.")
 		elseif (a == "Car" or a == "Taxi") and not vehicle then
